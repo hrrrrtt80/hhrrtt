@@ -1,0 +1,1257 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>虹色カレンダー付きToDoアプリ</title>
+
+  <!-- =========================
+       見た目（CSS）
+  ========================== -->
+  <style>
+
+    /* ページ全体の基本設定 */
+    body {
+      font-family: "Yu Gothic", "Meiryo", sans-serif;
+      background: linear-gradient(
+        135deg,
+        #ffcccc,
+        #ffe6cc,
+        #ffffcc,
+        #ccffcc,
+        #cce6ff,
+        #e6ccff
+      );
+      background-attachment: fixed;
+      color: #333333;
+      font-weight: 600;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+
+    /* アプリ全体 */
+    .container {
+      max-width: 480px;
+      margin: 40px auto;
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 26px;
+      font-weight: 800;
+    }
+
+    h2 {
+      font-size: 20px;
+      text-align: center;
+      margin-top: 25px;
+      font-weight: 800;
+    }
+
+    /* =========================
+       カレンダー
+    ========================== */
+
+    .calendar {
+      margin-top: 20px;
+    }
+
+    /* 年月と移動ボタン */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    #monthYear {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .month-button {
+      width: 44px;
+      height: 44px;
+      padding: 5px;
+      font-size: 20px;
+    }
+
+    /* 曜日と日付の配置 */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+      text-align: center;
+    }
+
+    /* 曜日の文字 */
+    .weekday {
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 0;
+    }
+
+    .weekday.sunday {
+      color: #cc3333;
+    }
+
+    .weekday.saturday {
+      color: #2865b5;
+    }
+
+    /* 日付ボタン */
+    .day {
+      width: 100%;
+      min-width: 0;
+      min-height: 55px;
+      padding: 4px 1px;
+      border: 1px solid transparent;
+      background-color: #f3f3f3;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .day-number {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* 祝日の名前 */
+    .holiday-name {
+      font-size: 9px;
+      line-height: 1.2;
+      font-weight: 700;
+      color: #cc3333;
+      overflow-wrap: anywhere;
+    }
+
+    /* 日曜日と祝日 */
+    .sunday .day-number,
+    .holiday .day-number {
+      color: #cc3333;
+    }
+
+    /* 土曜日 */
+    .saturday .day-number {
+      color: #2865b5;
+    }
+
+    .day:hover {
+      background-color: #dddddd;
+    }
+
+    /* 今日の日付 */
+    .today {
+      background: linear-gradient(
+        135deg,
+        #ffcccc,
+        #ffffcc,
+        #ccffcc,
+        #cce6ff,
+        #e6ccff
+      );
+      border: 2px solid #777777;
+    }
+
+    /* 選択中の日付 */
+    .selected {
+      background-color: #555555;
+      color: #ffffff;
+      border: 2px solid #333333;
+    }
+
+    .selected:hover {
+      background-color: #444444;
+    }
+
+    .selected .day-number {
+      color: #ffffff;
+    }
+
+    .selected .holiday-name {
+      color: #ffffff;
+    }
+
+    .empty-day {
+      visibility: hidden;
+    }
+
+    /* カレンダーの説明 */
+    .calendar-legend {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+
+    .legend-sunday,
+    .legend-holiday {
+      color: #cc3333;
+    }
+
+    .legend-saturday {
+      color: #2865b5;
+    }
+
+    /* 選択中の日付 */
+    #selectedDateText {
+      text-align: center;
+      font-weight: 800;
+      margin: 18px 0;
+    }
+
+    /* =========================
+       名言コーナー
+    ========================== */
+
+    .quote-box {
+      background: linear-gradient(
+        135deg,
+        #fff0f5,
+        #fff8dc,
+        #eef8ff
+      );
+      border: 1px solid #dddddd;
+      border-radius: 12px;
+      padding: 18px;
+      margin: 20px 0;
+      text-align: center;
+    }
+
+    .quote-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 15px;
+    }
+
+    #quoteText {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.8;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+
+    #quoteAuthor {
+      font-size: 14px;
+      color: #555555;
+      font-weight: 700;
+      margin: 12px 0;
+    }
+
+    #quoteDate {
+      font-size: 12px;
+      color: #666666;
+      margin-bottom: 12px;
+    }
+
+    #changeQuoteButton {
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    /* =========================
+       ToDo入力欄
+    ========================== */
+
+    .input-area {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    #todoInput {
+      flex: 1;
+      min-width: 0;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      border: 1px solid #888888;
+      border-radius: 5px;
+    }
+
+    /* ボタン共通 */
+    button {
+      background-color: #eeeeee;
+      border: 1px solid #888888;
+      border-radius: 5px;
+      padding: 10px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #333333;
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    button:hover {
+      background-color: #d5d5d5;
+    }
+
+    /* フォーカス表示 */
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid #2463b4;
+      outline-offset: 3px;
+    }
+
+    /* =========================
+       ToDo一覧
+    ========================== */
+
+    #todoList {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 4px;
+      border-bottom: 1px solid #cccccc;
+      min-height: 44px;
+    }
+
+    .todo-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      cursor: pointer;
+      accent-color: #555555;
+    }
+
+    .todo-item input[type="checkbox"]:focus-visible {
+      outline: 3px solid #2463b4;
+      outline-offset: 3px;
+    }
+
+    .todo-text {
+      flex: 1;
+      overflow-wrap: anywhere;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .completed {
+      color: #777777;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      flex-shrink: 0;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #555555;
+      padding: 25px 5px;
+      line-height: 1.8;
+      font-weight: 600;
+    }
+
+    #todoCount {
+      margin-top: 18px;
+      font-size: 14px;
+      color: #555555;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    /* スマホ向け調整 */
+    @media (max-width: 400px) {
+      body {
+        padding: 10px;
+      }
+
+      .container {
+        padding: 15px;
+      }
+
+      .day {
+        min-height: 48px;
+      }
+
+      .day-number {
+        font-size: 12px;
+      }
+
+      .holiday-name {
+        font-size: 8px;
+      }
+
+      .input-area button {
+        padding: 10px;
+      }
+
+      #quoteText {
+        font-size: 15px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- =========================
+       画面の部品（HTML）
+  ========================== -->
+
+  <div class="container">
+
+    <h1>🌈 ToDoリスト 🌈</h1>
+
+    <!-- カレンダー -->
+    <div class="calendar">
+
+      <div class="calendar-header">
+
+        <button
+          class="month-button"
+          id="prevMonth"
+          aria-label="前の月"
+        >
+          ◀
+        </button>
+
+        <span id="monthYear"></span>
+
+        <button
+          class="month-button"
+          id="nextMonth"
+          aria-label="次の月"
+        >
+          ▶
+        </button>
+
+      </div>
+
+      <!-- 曜日と日付を表示する場所 -->
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <!-- 色の説明 -->
+      <div class="calendar-legend">
+        <span class="legend-sunday">● 日曜日</span>
+        <span class="legend-saturday">● 土曜日</span>
+        <span class="legend-holiday">● 祝日</span>
+      </div>
+
+    </div>
+
+    <!-- 選択中の日付 -->
+    <p id="selectedDateText"></p>
+
+    <!-- 名言コーナー -->
+    <div class="quote-box">
+
+      <p class="quote-title">✨ 今日の名言 ✨</p>
+
+      <p id="quoteDate"></p>
+
+      <p id="quoteText" aria-live="polite"></p>
+
+      <p id="quoteAuthor"></p>
+
+      <button id="changeQuoteButton">
+        🔄 名言をもう一度見る
+      </button>
+
+    </div>
+
+    <h2>やることを追加</h2>
+
+    <!-- 入力欄と追加ボタン -->
+    <div class="input-area">
+
+      <input
+        type="text"
+        id="todoInput"
+        placeholder="やることを入力"
+        aria-label="やることを入力"
+      >
+
+      <button id="addButton">追加</button>
+
+    </div>
+
+    <!-- ToDo一覧 -->
+    <ul id="todoList"></ul>
+
+    <!-- ToDoがないとき -->
+    <p id="emptyMessage" class="empty-message">
+      まだやることがありません。上の欄に入力して追加しましょう。
+    </p>
+
+    <!-- 件数表示 -->
+    <p id="todoCount" hidden></p>
+
+  </div>
+
+
+  <!-- =========================
+       動き（JavaScript）
+  ========================== -->
+
+  <script>
+
+    // HTMLの部品を取得する
+    const todoInput = document.getElementById("todoInput");
+    const addButton = document.getElementById("addButton");
+    const todoList = document.getElementById("todoList");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const todoCount = document.getElementById("todoCount");
+
+    const calendarGrid = document.getElementById("calendarGrid");
+    const monthYear = document.getElementById("monthYear");
+    const prevMonth = document.getElementById("prevMonth");
+    const nextMonth = document.getElementById("nextMonth");
+    const selectedDateText = document.getElementById("selectedDateText");
+
+    const quoteText = document.getElementById("quoteText");
+    const quoteAuthor = document.getElementById("quoteAuthor");
+    const quoteDate = document.getElementById("quoteDate");
+    const changeQuoteButton = document.getElementById("changeQuoteButton");
+
+    // 今日の日付を取得する
+    const today = new Date();
+
+    // 表示する年月
+    let displayYear = today.getFullYear();
+    let displayMonth = today.getMonth();
+
+    // 選択中の日付
+    let selectedDate = formatDate(today);
+
+    // ToDoを保存する配列
+    let todos = [];
+
+    // 現在表示している名言の番号
+    let currentQuoteIndex = 0;
+
+
+    // =========================
+    // 日本の祝日データ
+    // =========================
+
+    const holidays = {
+
+      // 2026年
+      "2026-01-01": "元日",
+      "2026-01-12": "成人の日",
+      "2026-02-11": "建国記念の日",
+      "2026-02-23": "天皇誕生日",
+      "2026-03-20": "春分の日",
+      "2026-04-29": "昭和の日",
+      "2026-05-03": "憲法記念日",
+      "2026-05-04": "みどりの日",
+      "2026-05-05": "こどもの日",
+      "2026-05-06": "振替休日",
+      "2026-07-20": "海の日",
+      "2026-08-11": "山の日",
+      "2026-09-21": "敬老の日",
+      "2026-09-22": "国民の休日",
+      "2026-09-23": "秋分の日",
+      "2026-10-12": "スポーツの日",
+      "2026-11-03": "文化の日",
+      "2026-11-23": "勤労感謝の日",
+
+      // 2027年
+      "2027-01-01": "元日",
+      "2027-01-11": "成人の日",
+      "2027-02-11": "建国記念の日",
+      "2027-02-23": "天皇誕生日",
+      "2027-03-21": "春分の日",
+      "2027-03-22": "振替休日",
+      "2027-04-29": "昭和の日",
+      "2027-05-03": "憲法記念日",
+      "2027-05-04": "みどりの日",
+      "2027-05-05": "こどもの日",
+      "2027-07-19": "海の日",
+      "2027-08-11": "山の日",
+      "2027-09-20": "敬老の日",
+      "2027-09-23": "秋分の日",
+      "2027-10-11": "スポーツの日",
+      "2027-11-03": "文化の日",
+      "2027-11-23": "勤労感謝の日"
+
+    };
+
+
+    // =========================
+    // 名言データ
+    // =========================
+
+    // 名言と人物の名前を登録する
+    const quotes = [
+
+      {
+        text: "天才とは、1％のひらめきと99％の努力である。",
+        author: "トーマス・エジソン"
+      },
+
+      {
+        text: "学問に王道なし。",
+        author: "ユークリッド"
+      },
+
+      {
+        text: "失敗は成功のもと。",
+        author: "日本のことわざ"
+      },
+
+      {
+        text: "千里の道も一歩から。",
+        author: "老子"
+      },
+
+      {
+        text: "夢を見ることができれば、それは実現できる。",
+        author: "ウォルト・ディズニー"
+      },
+
+      {
+        text: "考えることは、知ることよりも重要である。",
+        author: "アルベルト・アインシュタイン"
+      },
+
+      {
+        text: "人生は自転車に乗るようなものだ。バランスを保つには走り続けなければならない。",
+        author: "アルベルト・アインシュタイン"
+      },
+
+      {
+        text: "未来を予測する最良の方法は、未来を創ることだ。",
+        author: "ピーター・ドラッカー"
+      },
+
+      {
+        text: "継続は力なり。",
+        author: "日本のことわざ"
+      },
+
+      {
+        text: "行動は必ずしも幸福をもたらさないが、行動なしに幸福はない。",
+        author: "ベンジャミン・ディズレーリ"
+      },
+
+      {
+        text: "自分自身を信じてみるだけでいい。",
+        author: "ゲーテ"
+      },
+
+      {
+        text: "困難の中に、機会がある。",
+        author: "アルベルト・アインシュタイン"
+      },
+
+      {
+        text: "最も重要なのは、挑戦をやめないことだ。",
+        author: "アルベルト・アインシュタイン"
+      },
+
+      {
+        text: "人生において大切なのは、何を持っているかではなく、何をするかだ。",
+        author: "ヘンリー・デイヴィッド・ソロー"
+      },
+
+      {
+        text: "小さなことを重ねることが、とんでもないところへ行くただ一つの道。",
+        author: "イチロー"
+      },
+
+      {
+        text: "努力は必ず報われる。",
+        author: "王貞治"
+      },
+
+      {
+        text: "自分の生きる人生を愛せ。自分の愛する人生を生きろ。",
+        author: "ボブ・マーリー"
+      },
+
+      {
+        text: "できると思えばできる。できないと思えばできない。",
+        author: "ヘンリー・フォード"
+      },
+
+      {
+        text: "明日死ぬかのように生きよ。永遠に生きるかのように学べ。",
+        author: "マハトマ・ガンディー"
+      },
+
+      {
+        text: "どんなに暗い夜も、必ず朝が来る。",
+        author: "ウィリアム・シェイクスピア"
+      }
+
+    ];
+
+
+    // =========================
+    // 日付の処理
+    // =========================
+
+    // 日付を YYYY-MM-DD の形にする
+    function formatDate(date) {
+
+      const year = date.getFullYear();
+
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+
+      const day = String(date.getDate()).padStart(2, "0");
+
+      return year + "-" + month + "-" + day;
+
+    }
+
+
+    // =========================
+    // 名言の表示
+    // =========================
+
+    // 選択した日付の名言を表示する
+    function renderQuote() {
+
+      // 日付から名言の番号を決める
+      const dateParts = selectedDate.split("-");
+
+      const year = Number(dateParts[0]);
+      const month = Number(dateParts[1]);
+      const day = Number(dateParts[2]);
+
+      // 日付を数字に変換する
+      const dateNumber = year * 10000 + month * 100 + day;
+
+      // 日付によって名言が変わるようにする
+      currentQuoteIndex = dateNumber % quotes.length;
+
+      // 名言を表示する
+      showQuote();
+
+    }
+
+
+    // 名言を画面に表示する
+    function showQuote() {
+
+      const quote = quotes[currentQuoteIndex];
+
+      quoteDate.textContent =
+        selectedDate.replace(/-/g, "/") + " の名言";
+
+      quoteText.textContent = "「" + quote.text + "」";
+
+      quoteAuthor.textContent = "— " + quote.author;
+
+    }
+
+
+    // 別の名言を表示する
+    changeQuoteButton.addEventListener("click", function() {
+
+      // 次の名言に変更する
+      currentQuoteIndex++;
+
+      // 最後まで行ったら最初に戻る
+      if (currentQuoteIndex >= quotes.length) {
+
+        currentQuoteIndex = 0;
+
+      }
+
+      showQuote();
+
+    });
+
+
+    // =========================
+    // データの保存と読み込み
+    // =========================
+
+    // ブラウザに保存されたToDoを読み込む
+    function loadTodos() {
+
+      try {
+
+        const savedTodos = localStorage.getItem("myTodos");
+
+        if (savedTodos) {
+
+          const data = JSON.parse(savedTodos);
+
+          if (Array.isArray(data)) {
+
+            todos = data.filter(function(todo) {
+
+              return todo &&
+                typeof todo.text === "string" &&
+                typeof todo.completed === "boolean";
+
+            });
+
+            // 古いデータにも対応する
+            todos.forEach(function(todo) {
+
+              if (
+                typeof todo.date !== "string" ||
+                !/^\d{4}-\d{2}-\d{2}$/.test(todo.date)
+              ) {
+
+                todo.date = formatDate(today);
+
+              }
+
+            });
+
+          }
+
+        }
+
+      } catch (error) {
+
+        todos = [];
+
+      }
+
+    }
+
+
+    // ToDoをブラウザに保存する
+    function saveTodos() {
+
+      try {
+
+        localStorage.setItem("myTodos", JSON.stringify(todos));
+
+      } catch (error) {
+
+        console.log("保存できませんでした");
+
+      }
+
+    }
+
+
+    // =========================
+    // カレンダーの表示
+    // =========================
+
+    function renderCalendar() {
+
+      calendarGrid.innerHTML = "";
+
+      // 年月を表示する
+      monthYear.textContent =
+        displayYear + "年 " + (displayMonth + 1) + "月";
+
+      // 曜日
+      const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+
+      for (let i = 0; i < weekdays.length; i++) {
+
+        const weekday = document.createElement("div");
+
+        weekday.className = "weekday";
+
+        weekday.textContent = weekdays[i];
+
+        if (i === 0) {
+          weekday.classList.add("sunday");
+        }
+
+        if (i === 6) {
+          weekday.classList.add("saturday");
+        }
+
+        calendarGrid.appendChild(weekday);
+
+      }
+
+      // 月の最初の曜日
+      const firstDay = new Date(
+        displayYear,
+        displayMonth,
+        1
+      ).getDay();
+
+      // 月の日数
+      const lastDate = new Date(
+        displayYear,
+        displayMonth + 1,
+        0
+      ).getDate();
+
+      // 最初の日まで空白を作る
+      for (let i = 0; i < firstDay; i++) {
+
+        const empty = document.createElement("div");
+
+        empty.className = "empty-day";
+
+        calendarGrid.appendChild(empty);
+
+      }
+
+      // 日付を表示する
+      for (let day = 1; day <= lastDate; day++) {
+
+        const dateString =
+          displayYear + "-" +
+          String(displayMonth + 1).padStart(2, "0") + "-" +
+          String(day).padStart(2, "0");
+
+        const dayOfWeek = new Date(
+          displayYear,
+          displayMonth,
+          day
+        ).getDay();
+
+        // 日付ボタン
+        const dayButton = document.createElement("button");
+
+        dayButton.className = "day";
+
+        // 日付の数字
+        const dayNumber = document.createElement("span");
+
+        dayNumber.className = "day-number";
+
+        dayNumber.textContent = day;
+
+        dayButton.appendChild(dayNumber);
+
+        // 祝日を確認する
+        const holidayName = holidays[dateString];
+
+        if (holidayName) {
+
+          const holidayLabel = document.createElement("span");
+
+          holidayLabel.className = "holiday-name";
+
+          holidayLabel.textContent = holidayName;
+
+          dayButton.appendChild(holidayLabel);
+
+          dayButton.classList.add("holiday");
+
+        }
+
+        // 日曜日
+        if (dayOfWeek === 0) {
+
+          dayButton.classList.add("sunday");
+
+        }
+
+        // 土曜日
+        if (dayOfWeek === 6) {
+
+          dayButton.classList.add("saturday");
+
+        }
+
+        // 今日の日付
+        if (dateString === formatDate(today)) {
+
+          dayButton.classList.add("today");
+
+        }
+
+        // 選択中の日付
+        if (dateString === selectedDate) {
+
+          dayButton.classList.add("selected");
+
+        }
+
+        // 読み上げ用の説明
+        dayButton.setAttribute(
+          "aria-label",
+          dateString + (holidayName ? " " + holidayName : "")
+        );
+
+        // 日付をクリックしたとき
+        dayButton.addEventListener("click", function() {
+
+          selectedDate = dateString;
+
+          renderCalendar();
+
+          renderTodos();
+
+          // 名言も切り替える
+          renderQuote();
+
+        });
+
+        calendarGrid.appendChild(dayButton);
+
+      }
+
+    }
+
+
+    // =========================
+    // 月の移動
+    // =========================
+
+    // 前の月
+    prevMonth.addEventListener("click", function() {
+
+      displayMonth--;
+
+      if (displayMonth < 0) {
+
+        displayMonth = 11;
+
+        displayYear--;
+
+      }
+
+      renderCalendar();
+
+    });
+
+
+    // 次の月
+    nextMonth.addEventListener("click", function() {
+
+      displayMonth++;
+
+      if (displayMonth > 11) {
+
+        displayMonth = 0;
+
+        displayYear++;
+
+      }
+
+      renderCalendar();
+
+    });
+
+
+    // =========================
+    // ToDoの表示
+    // =========================
+
+    function renderTodos() {
+
+      todoList.innerHTML = "";
+
+      // 選択中の日付
+      selectedDateText.textContent =
+        selectedDate.replace(/-/g, "/") + " のやること";
+
+      // 選択した日付のToDoだけ取得する
+      const filteredTodos = todos.filter(function(todo) {
+
+        return todo.date === selectedDate;
+
+      });
+
+      // ToDoがない場合
+      if (filteredTodos.length === 0) {
+
+        emptyMessage.hidden = false;
+
+        todoCount.hidden = true;
+
+        return;
+
+      }
+
+      emptyMessage.hidden = true;
+
+      todoCount.hidden = false;
+
+      let remaining = 0;
+
+      // ToDoを1件ずつ表示する
+      for (let i = 0; i < filteredTodos.length; i++) {
+
+        const todo = filteredTodos[i];
+
+        const originalIndex = todos.indexOf(todo);
+
+        if (!todo.completed) {
+
+          remaining++;
+
+        }
+
+        // 1行を作る
+        const li = document.createElement("li");
+
+        li.className = "todo-item";
+
+        // チェックボックス
+        const checkbox = document.createElement("input");
+
+        checkbox.type = "checkbox";
+
+        checkbox.checked = todo.completed;
+
+        checkbox.setAttribute(
+          "aria-label",
+          todo.text + "を完了にする"
+        );
+
+        checkbox.addEventListener("change", function() {
+
+          todos[originalIndex].completed = checkbox.checked;
+
+          saveTodos();
+
+          renderTodos();
+
+        });
+
+        // やることの文字
+        const text = document.createElement("span");
+
+        text.className = "todo-text";
+
+        text.textContent = todo.text;
+
+        if (todo.completed) {
+
+          text.classList.add("completed");
+
+        }
+
+        // 削除ボタン
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "削除";
+
+        deleteButton.className = "delete-button";
+
+        deleteButton.setAttribute(
+          "aria-label",
+          todo.text + "を削除"
+        );
+
+        deleteButton.addEventListener("click", function() {
+
+          todos.splice(originalIndex, 1);
+
+          saveTodos();
+
+          renderTodos();
+
+        });
+
+        // 部品を追加する
+        li.appendChild(checkbox);
+
+        li.appendChild(text);
+
+        li.appendChild(deleteButton);
+
+        todoList.appendChild(li);
+
+      }
+
+      // 件数を表示する
+      todoCount.textContent =
+        "残り " + remaining +
+        " 件（全部で " + filteredTodos.length + " 件）";
+
+    }
+
+
+    // =========================
+    // ToDoの追加
+    // =========================
+
+    function addTodo() {
+
+      const value = todoInput.value.trim();
+
+      // 空欄なら追加しない
+      if (value === "") {
+
+        todoInput.focus();
+
+        return;
+
+      }
+
+      // ToDoを追加する
+      todos.push({
+
+        text: value,
+
+        completed: false,
+
+        date: selectedDate
+
+      });
+
+      saveTodos();
+
+      // 入力欄を空にする
+      todoInput.value = "";
+
+      renderTodos();
+
+      todoInput.focus();
+
+    }
+
+
+    // 追加ボタン
+    addButton.addEventListener("click", addTodo);
+
+
+    // Enterキー
+    todoInput.addEventListener("keydown", function(event) {
+
+      if (event.key === "Enter") {
+
+        addTodo();
+
+      }
+
+    });
+
+
+    // =========================
+    // アプリの初期設定
+    // =========================
+
+    // 保存データを読み込む
+    loadTodos();
+
+    // カレンダーを表示する
+    renderCalendar();
+
+    // ToDoを表示する
+    renderTodos();
+
+    // 今日の名言を表示する
+    renderQuote();
+
+  </script>
+
+</body>
+</html>
